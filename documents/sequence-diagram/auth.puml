@@ -1,0 +1,29 @@
+@startuml
+actor "User"
+participant "Authenticator"
+participant "WebAuthn client (Browser)"
+participant "Web page (index.js)"
+participant "RP server"
+participant "Fido2 server"
+User -> "Web page (index.js)" : Authentication
+"Web page (index.js)" --> "RP server" : Request for challenge
+"RP server" --> "Fido2 server"
+"Fido2 server" -> "Fido2 server" : create random challenge
+"RP server" <-- "Fido2 server" : Return challenge and other data
+"Web page (index.js)" <-- "RP server"
+"Web page (index.js)" -> "WebAuthn client (Browser)" : request for data sign (navigator.credentials.get())
+"WebAuthn client (Browser)" -> "Authenticator"
+"Authenticator" -> User : Request user action (ex : Fingerprint, Iris, PIN, etc)
+User -> "Authenticator" : Success
+"Authenticator" -> "Authenticator" : Data sign by user priv key
+"Authenticator" -> "WebAuthn client (Browser)" : Return signed data
+"WebAuthn client (Browser)" -> "Web page (index.js)"
+"Web page (index.js)" --> "RP server" : Send signed data and origin Data
+"RP server" --> "Fido2 server"
+"Fido2 server" -> "Fido2 server" : Get user pub key
+"Fido2 server" -> "Fido2 server" : Verify signed data and challenge
+"Fido2 server" --> "RP server" : Success
+"RP server" --> "Web page (index.js)"
+"Web page (index.js)" -> User
+
+@enduml
