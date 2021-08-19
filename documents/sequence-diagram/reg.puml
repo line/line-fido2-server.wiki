@@ -8,20 +8,20 @@ participant "Fido2 server"
 User -> "Web page (index.js)" : Registration
 "Web page (index.js)" --> "RP server" : Request for challenge
 "RP server" --> "Fido2 server"
-"Fido2 server" -> "Fido2 server" : create random challenge
+"Fido2 server" -> "Fido2 server" : Create random challenge
 "RP server" <-- "Fido2 server" : Return challenge and other data
 "Web page (index.js)" <-- "RP server"
-"Web page (index.js)" -> "WebAuthn client (Browser)" : request for key pair generation (navigator.credentials.create())
+"Web page (index.js)" -> "WebAuthn client (Browser)" : Request for key pair generation (navigator.credentials.create())
 "WebAuthn client (Browser)" -> "Authenticator"
 "Authenticator" -> User : Request user action (ex : Fingerprint, Iris, PIN, etc)
 User -> "Authenticator" : Success
 "Authenticator" -> "Authenticator" : Generate user key pair
-"Authenticator" -> "Authenticator" : Data sign by att priv key
-"Authenticator" -> "WebAuthn client (Browser)" : Return signed data and user pub key
-"WebAuthn client (Browser)" -> "Web page (index.js)"
-"Web page (index.js)" --> "RP server" : Send signed data, origin data and user pub key
+"Authenticator" -> "Authenticator" : Sign data by attestation priv key
+"Authenticator" -> "WebAuthn client (Browser)" : Return signed data,\n user pub key and certificate (optional)
+"WebAuthn client (Browser)" -> "Web page (index.js)" : Return signed data,\n user pub key, certificate (optional) and client data
+"Web page (index.js)" --> "RP server" : Send signed data , user pub key\n certificate (optional) and client data
 "RP server" --> "Fido2 server"
-"Fido2 server" -> "Fido2 server" : Get att pub key
+"Fido2 server" -> "Fido2 server" : Get attestation pub key
 "Fido2 server" -> "Fido2 server" : Verify signed data and challenge
 "Fido2 server" -> "Fido2 server" : Save user pub key and user Info
 "Fido2 server" --> "RP server" : Success
